@@ -192,8 +192,8 @@ class GrasshopperConnection:
             bool: True if the server is available, False otherwise
         """
         try:
-            response = requests.get(self.base_url, timeout=2.0)
-            response.raise_for_status()
+            # The server only accepts POSTed JSON commands, so a bare GET gets a 400; any HTTP reply means it is up.
+            requests.get(self.base_url, timeout=2.0)
             logger.info("Grasshopper server is available at {0}".format(self.base_url))
             return True
         except Exception as e:
