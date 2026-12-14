@@ -1,6 +1,7 @@
 """Tools for interacting with Rhino through socket connection."""
 from mcp.server.fastmcp import FastMCP, Context, Image
 import logging
+import os
 from dataclasses import dataclass
 from contextlib import asynccontextmanager
 from typing import AsyncIterator, Dict, Any, List, Optional
@@ -16,7 +17,9 @@ from PIL import Image as PILImage
 logger = logging.getLogger("RhinoTools")
 
 class RhinoConnection:
-    def __init__(self, host='localhost', port=9876):
+    def __init__(self, host=None, port=9876):
+        host = host or os.environ.get('RHINO_MCP_HOST', 'localhost')
+        port = int(os.environ.get('RHINO_MCP_PORT', port))
         self.host = host
         self.port = port
         self.socket = None

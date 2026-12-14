@@ -1,6 +1,7 @@
 """Tools for interacting with Grasshopper through socket connection."""
 from mcp.server.fastmcp import FastMCP, Context, Image
 import logging
+import os
 from typing import Dict, Any, List, Optional, Union
 import json
 import socket
@@ -176,7 +177,9 @@ def sanitize_json(json_str_or_dict: Union[str, Dict]) -> Dict[str, Any]:
     return {}
 
 class GrasshopperConnection:
-    def __init__(self, host='localhost', port=9999):  # Using port 9999 to match gh_socket_server.py
+    def __init__(self, host=None, port=9999):  # Using port 9999 to match gh_socket_server.py
+        host = host or os.environ.get('RHINO_MCP_HOST', 'localhost')
+        port = int(os.environ.get('GH_MCP_PORT', port))
         self.host = host
         self.port = port
         self.base_url = f"http://{host}:{port}"
