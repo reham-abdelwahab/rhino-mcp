@@ -370,10 +370,11 @@ class RhinoMCPServer:
             layers = []
             
             for layer in doc.Layers:
+                layer_objects = [obj for obj in doc.Objects if obj.Attributes.LayerIndex == layer.Index]
                 layers.append({
                     "id": layer.Index,
                     "name": layer.Name,
-                    "object_count": layer.ObjectCount,
+                    "object_count": len(layer_objects),
                     "is_visible": layer.IsVisible,
                     "is_locked": layer.IsLocked
                 })
