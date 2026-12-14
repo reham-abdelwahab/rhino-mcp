@@ -231,7 +231,18 @@ class RhinoMCPServer:
                 pass
     
     def execute_command(self, command):
-        """Execute a command received from the client"""
+        """Execute a command with scriptcontext.doc pinned to the Rhino document"""
+        # Grasshopper's GHPython components leave the shared scriptcontext.doc set to the
+        # GH document, which would send sc.doc and every rhinoscriptsyntax call to it.
+        previous_doc = sc.doc
+        sc.doc = Rhino.RhinoDoc.ActiveDoc
+        try:
+            return self._dispatch_command(command)
+        finally:
+            sc.doc = previous_doc
+
+    def _dispatch_command(self, command):
+        """Route a command received from the client to its handler"""
         try:
             command_type = command.get("type")
             params = command.get("params", {})
