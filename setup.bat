@@ -75,12 +75,29 @@ echo Installing RhinoMCP and its dependencies ...
 ".venv\Scripts\python.exe" -m pip install --upgrade pip
 ".venv\Scripts\python.exe" -m pip install -e .
 
+REM Rhino loads the listener from its own scripts folder, not from this repo.
+REM Without this copy, edits here never reach Rhino and the old code keeps running.
+echo.
+echo Copying the Rhino-side listener into Rhino's scripts folder ...
+set "RHINO_SCRIPTS=%APPDATA%\McNeel\Rhinoceros\7.0\scripts\RhinoMCP"
+if not exist "%RHINO_SCRIPTS%" mkdir "%RHINO_SCRIPTS%"
+copy /y "rhino_mcp_client.py" "%RHINO_SCRIPTS%\rhino_mcp_client.py" >nul
+if errorlevel 1 (
+    echo   WARNING: could not copy rhino_mcp_client.py to:
+    echo   %RHINO_SCRIPTS%
+    echo   Copy it there by hand, or Rhino will keep running the old version.
+) else (
+    echo   -^> %RHINO_SCRIPTS%\rhino_mcp_client.py
+)
+
 echo.
 echo ================================================================
 echo  Done.
 echo.
 echo  Python path for claude_desktop_config.json:
 echo  %~dp0rhino_mcp\.venv\Scripts\python.exe
+echo.
+echo  In Rhino, re-run rhino_mcp_client.py to load the copy made above.
 echo ================================================================
 echo.
 pause
